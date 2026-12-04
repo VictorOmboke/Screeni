@@ -31,6 +31,9 @@ export default function Register() {
       // Set JWT token to browser storage
       localStorage.setItem("token", data.accessToken);
 
+      // Store user ID in browser storage
+      localStorage.setItem("user_id", data.user_id);
+
       // Redirect user's to their watchlist
       navigate("/watchlist");
     } catch (err) {
