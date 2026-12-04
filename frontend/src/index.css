@@ -79,7 +79,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  margin-bottom: 10px;
+  margin-bottom: 15px;
 }
 
 .form-group input {
@@ -277,7 +277,6 @@ body {
   padding: 5px 10px;
 }
 
-
 .watchlist-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -300,7 +299,7 @@ body {
   grid-column: 2;
   justify-self: center;
   align-self: center;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   color: #fff;
   font-size: 1.5rem;
   text-align: center;
@@ -502,7 +501,7 @@ body {
 }
 
 .delete-modal-cancel-btn {
-  background-color: rgba(71, 64, 212, 1);
+  background-color: #4740d4;
 }
 
 .delete-modal-btn {
@@ -778,4 +777,221 @@ body {
 .rando-result-overview {
   font-size: 1.3rem;
   font-weight: 200;
+}
+
+/* ------------PROFILE PAGE STYLING------------ */
+
+.profile-container {
+  width: 100vw;
+  height: 100vh;
+  background-color: #202020;
+  padding: 50px 20px 30px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-container h1 {
+  font-family: "Inter", sans-serif;
+  color: #fff;
+  font-size: 50px;
+  font-weight: 600;
+  margin-bottom: 50px;
+}
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.profile-data {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.profile-pic {
+  background-color: #69449d;
+  border-radius: 50%;
+  height: 250px;
+  width: 250px;
+  margin-bottom: 15px;
+  overflow: hidden;
+}
+
+.profile-pic-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-pic-uploader {
+  display: none;
+}
+
+.name {
+  color: #fff;
+  font-family: "Inter", sans-serif;
+  font-size: 1.8rem;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+.update-btns {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.profile-edit-btn,
+.update-password-btn,
+.profile-delete-btn,
+.upload-profile-pic-btn {
+  border-style: none;
+  border-radius: 4px;
+  width: 140px;
+  padding: 10px 5px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  text-align: center;
+}
+
+.profile-edit-btn,
+.update-password-btn,
+.upload-profile-pic-btn {
+  background-color: #69449d;
+}
+
+.profile-delete-btn {
+  background-color: #ff5555;
+}
+
+.profile-edit-btn:active,
+.update-password-btn:active,
+.profile-delete-btn:active,
+.upload-profile-pic-btn:active {
+  transform: scale(0.95);
+}
+
+.email {
+  align-self: center;
+  color: #fff;
+  font-family: "Inter", sans-serif;
+  font-size: 1.3rem;
+  margin-bottom: 15px;
+}
+
+.edit-form-container,
+.edit-password-form-container {
+  background-color: #202020;
+  border-radius: 6px;
+  height: 400px;
+  width: 50%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: "Inter", sans-serif;
+}
+
+.edit-form-container h3,
+.edit-password-form-container h3 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  font-size: 1.1rem;
+}
+
+.form-btns {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.form-btns button {
+  border-style: none;
+  border-radius: 4px;
+  width: 100px;
+  padding: 10px 5px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  text-align: center;
+}
+
+.form-btns button:active {
+  transform: scale(0.95);
+}
+
+.edit-form-cancel-btn,
+.password-form-cancel-btn {
+  background-color: #ff5555;
+}
+
+.edit-form-submit-btn,
+.password-form-submit-btn {
+  background-color: #3dc55d;
+}
+
+.edit-form-container .error-msg {
+  text-align: center;
+  color: #ff5555;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.delete-account-modal {
+  background-color: #202020;
+  height: 250px;
+  width: 50%;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 6px;
+  color: #fff;
+  font-family: "Inter", sans-serif;
+}
+
+.delete-account-msg {
+  font-size: 1.3rem;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.delete-modal-btns button {
+  border-style: none;
+  border-radius: 4px;
+  width: 100px;
+  padding: 10px 5px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  text-align: center;
+}
+
+.delete-modal-btns button:active {
+  transform: scale(0.95);
+}
+
+.profile-delete-modal-cancel-btn {
+  background-color: #4740d4;
+}
+
+.profile-delete-modal-btn {
+  background-color: #ff5555;
 }
