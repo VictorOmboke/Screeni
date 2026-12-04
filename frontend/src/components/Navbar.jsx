@@ -6,8 +6,8 @@ export default function Navbar() {
 
   // Handle logout functionality
   const handleLogout = () => {
-    // Remove access token
-    localStorage.removeItem("token");
+    // Clear local storage
+    localStorage.clear();
 
     // Take user's back to login page
     navigate("/");
@@ -23,12 +23,9 @@ export default function Navbar() {
         <Link to={"/watchlist"}>Watchlist</Link>
         <Link to={"/search"}>Search</Link>
         <Link to={"/rando"}>Rando</Link>
-        {/*<Link to={"/profile"}>Profile</Link>*/}
+        <Link to={"/profile"}>Profile</Link>
         <button onClick={handleLogout} className="logout-btn">
-          <LogOut 
-            color="#fff"
-            strokeWidth={3}
-          />
+          <LogOut color="#fff" strokeWidth={3} />
         </button>
       </div>
     </nav>
