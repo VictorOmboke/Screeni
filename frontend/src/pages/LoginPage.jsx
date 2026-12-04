@@ -27,7 +27,9 @@ export default function Login() {
       // Set JWT token to browser storage
       localStorage.setItem("token", data.accessToken);
 
-      // Redirect user to their watchlist
+      // Store user ID in browser storage
+      localStorage.setItem('user_id', data.user_id);
+
       navigate("/watchlist");
     } catch (err) {
       setError(
