@@ -27,7 +27,7 @@ const AuthController = {
     // Send success message
     res.status(201).json({
       message: "User registered successfully",
-      userID: newUserId,
+      user_id: newUserId,
       accessToken: accessToken,
     });
   },
@@ -64,7 +64,7 @@ const AuthController = {
 
     // Send success message
     res.status(200).json({
-      message: "User's names updated successfully",
+      message: "Name updated successfully",
       newFirstName: newFirstName,
       newLastName: newLastName,
     });
@@ -150,6 +150,7 @@ const AuthController = {
       res.status(200).json({
         message: "User logged in successfully",
         accessToken: accessToken,
+        user_id: user.user_id
       });
     } else {
       // Passwords do not match
