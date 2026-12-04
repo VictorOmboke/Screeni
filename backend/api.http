@@ -1,9 +1,10 @@
 ###### User Auth test routes
 @authUrl = http://localhost:{{$dotenv EXPRESS_PORT}}/api/auth
 
-@userId = 10
+@userId = 28
 
 ### 1. Register a New User
+# @name signUpRequest
 POST {{authUrl}}/register
 Content-Type: application/json
 
@@ -21,11 +22,13 @@ Content-Type: application/json
 
 {
     "email": "johnd@example.com",
-    "providedPassword": "SecurePassword123!"
+    "password": "SecurePassword123!"
 }
 
-### 3. Capture access token from login response
-@accessToken = {{loginRequest.response.body.accessToken}}
+### 3. Capture access token from register response
+@accessToken = {{signUpRequest.response.body.accessToken}}
+
+### 4. Capture access token from login response
 
 ### 4. Get user profile
 GET {{authUrl}}/profile/{{userId}}
