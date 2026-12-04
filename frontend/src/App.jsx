@@ -4,6 +4,7 @@ import Register from "./pages/RegisterPage.jsx";
 import Watchlist from "./pages/WatchlistPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 import Rando from "./pages/RandoPage.jsx";
+import Profile from "./pages/ProfilePage.jsx";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Route path="/watchlist" element={<Watchlist />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/rando" element={<Rando />} />
+        <Route path="/profile" element={<Profile />} />
       </Routes>
     </BrowserRouter>
   );
