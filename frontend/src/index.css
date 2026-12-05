@@ -497,11 +497,15 @@ body {
 }
 
 .review-form label {
-  margin-bottom: 5px;
+  margin: 5px 0px;
 }
 
 .review-form h4 {
   margin-bottom: 10px;
+}
+
+.must-watch-badge {
+  color: #3dc55d;
 }
 
 .review-form .review-actions {

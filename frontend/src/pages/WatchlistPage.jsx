@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import api from "../utils/api.js";
-import { Plus, X, Trash, SquareRoundCorner } from "lucide-react";
+import { Plus, X, Trash, SquareRoundCorner, Badge } from "lucide-react";
 
 export default function Watchlist() {
   const [watchlist, setWatchlist] = useState([]);
@@ -22,6 +22,9 @@ export default function Watchlist() {
 
   const [watchlistCount, setWatchlistCount] = useState(0);
   const counterUrl = "http://localhost:3031";
+
+  const [isMustWatch, setIsMustWatch] = useState(false);
+  const thresholdUrl = "http://localhost:8001";
 
   const [error, setError] = useState("");
 
@@ -78,6 +81,7 @@ export default function Watchlist() {
       setRating("");
       setReviewText("");
       setReviewStatus("");
+      setIsMustWatch(false);
 
       // Load reviews
       const reviewId = localStorage.getItem(
@@ -96,6 +100,7 @@ export default function Watchlist() {
         if (reviewResponse.ok) {
           const reviewData = await reviewResponse.json();
           const existingReview = reviewData.data;
+          await checkMustWatchThreshold(existingReview.rating);
 
           setCurrReview(existingReview);
           setRating(existingReview.rating);
@@ -217,6 +222,7 @@ export default function Watchlist() {
         review_text: reviewText.trim(),
       };
 
+      await checkMustWatchThreshold(rating);
       localStorage.setItem(
         `review_id_${userId}_${itemId}`,
         String(activeReviewId)
@@ -257,6 +263,7 @@ export default function Watchlist() {
       setCurrReview(null);
       setRating("");
       setReviewText("");
+      setIsMustWatch(false);
     } catch (err) {
       console.error(err.message);
     }
@@ -315,6 +322,38 @@ export default function Watchlist() {
       setWatchlistCount(data.value ?? 0);
     } catch (err) {
       console.error("Failed to update watchlist counter:", err);
+    }
+  };
+
+  // Determine if a title is a must watch
+  const checkMustWatchThreshold = async (score) => {
+    const numericScore = Number(score);
+    if (!score || Number.isNaN(numericScore)) {
+      setIsMustWatch(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(`${thresholdUrl}/api/threshold/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          value: numericScore,
+          min: 8,
+          max: 10,
+        }),
+      });
+
+      if (!response.ok) {
+        setIsMustWatch(false);
+        return;
+      }
+
+      const data = await response.json();
+      setIsMustWatch(data.result === "pass");
+    } catch (err) {
+      console.error("threshold check failed:", err);
+      setIsMustWatch(false);
     }
   };
 
@@ -440,6 +479,9 @@ export default function Watchlist() {
               <div className="reviews-form-container">
                 <form className="review-form" onSubmit={handleSaveReview}>
                   <h4>Ratings & Reviews</h4>
+                  {isMustWatch && (
+                    <div className="must-watch-badge">Must Watch</div>
+                  )}
 
                   <label>Rating:</label>
                   <input
