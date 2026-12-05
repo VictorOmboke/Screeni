@@ -20,6 +20,9 @@ export default function Watchlist() {
   const [reviewText, setReviewText] = useState("");
   const [reviewStatus, setReviewStatus] = useState("");
 
+  const [watchlistCount, setWatchlistCount] = useState(0);
+  const counterUrl = "http://localhost:3031";
+
   const [error, setError] = useState("");
 
   // Router hook to navigate users programmatically
@@ -39,14 +42,25 @@ export default function Watchlist() {
           return; // Exit function
         }
 
+        // Get watchlist count
+        const userId = localStorage.getItem("user_id");
+
         // Make call to backend api
         const response = await api.get("/watchlist/");
 
         // Parse response data
         const data = await response.data;
+        const items = data.watchlist;
 
         // Store response
-        setWatchlist(data.watchlist);
+        setWatchlist(items);
+
+        const currCounterValue = await getWatchlistCount(userId);
+        const difference = items.length - currCounterValue;
+
+        if (difference !== 0) {
+          await adjustWatchlistCount(userId, difference);
+        }
       } catch (err) {
         setError(err.message);
       }
@@ -117,6 +131,8 @@ export default function Watchlist() {
       // Parse data
       const data = await response.data;
 
+      const userId = localStorage.getItem("user_id");
+
       // Store response
       setDeleteMsg(data.message);
 
@@ -125,9 +141,12 @@ export default function Watchlist() {
         watchlist.filter((item) => item.watchlist_item_id !== itemToDelete)
       );
 
+      // Decrement watchlist count
+      await adjustWatchlistCount(userId, -1);
+
       setIsDeleteModalOpen(false);
       setItemToDelete(null);
-      alert(deleteMsg);
+      alert(data.message);
     } catch (err) {
       setError(err.message);
     }
@@ -243,6 +262,62 @@ export default function Watchlist() {
     }
   };
 
+  // Count number of watchlist items
+  const getWatchlistCount = async (userId) => {
+    if (!userId) {
+      return 0;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        applicationId: "screeni",
+        counterType: "watchlist_count",
+      });
+
+      const response = await fetch(
+        `${counterUrl}/counters/${encodeURIComponent(String(userId))}?${params}`
+      );
+
+      if (!response.ok) {
+        return 0;
+      }
+
+      const data = await response.json();
+      setWatchlistCount(data.value ?? 0);
+      return data.value ?? 0;
+    } catch (err) {
+      console.error("Failed to fetch watchlist counter:", err);
+    }
+  };
+
+  // Update watchlist counter
+  const adjustWatchlistCount = async (userId, amount) => {
+    if (!userId) {
+      return;
+    }
+    try {
+      const response = await fetch(`${counterUrl}/counters/increment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          applicationId: "screeni",
+          targetId: String(userId),
+          counterType: "watchlist_count",
+          amount,
+        }),
+      });
+
+      if (!response.ok) {
+        return;
+      }
+
+      const data = await response.json();
+      setWatchlistCount(data.value ?? 0);
+    } catch (err) {
+      console.error("Failed to update watchlist counter:", err);
+    }
+  };
+
   return (
     <div className="watchlist-container">
       <Navbar />
@@ -253,6 +328,9 @@ export default function Watchlist() {
         <button className="sort-btn" onClick={handleSortToggle}>
           {sortOrder === "oldest" ? "Oldest" : "Newest"}
         </button>
+
+        <span className="watchlist-counter">Titles: {watchlistCount}</span>
+
         <button className="add-btn" onClick={() => navigate("/search")}>
           <Plus strokeWidth={3} />
         </button>

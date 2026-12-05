@@ -277,6 +277,13 @@ body {
   padding: 5px 10px;
 }
 
+.watchlist-counter {
+  font-family: 'Inter', sans-serif;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 .watchlist-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));

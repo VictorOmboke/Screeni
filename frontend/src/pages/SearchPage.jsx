@@ -15,7 +15,9 @@ export default function SearchPage() {
 
     try {
       // Call backend api
-      const response = await api.get(`/search?query=${encodeURIComponent(query)}`);
+      const response = await api.get(
+        `/search?query=${encodeURIComponent(query)}`
+      );
 
       // Parse data
       const data = await response.data;
@@ -37,7 +39,19 @@ export default function SearchPage() {
   const handleAddToWatchlist = async (tmdbId, mediaType) => {
     try {
       // Call backend api
-      await api.post('/watchlist', {tmdb_id: tmdbId, type: mediaType}); 
+      await api.post("/watchlist", { tmdb_id: tmdbId, type: mediaType });
+
+      // Increment watchlist counter
+      const response = await fetch(`http://localhost:3031/counters/increment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          applicationId: "screeni",
+          targetId: String(localStorage.getItem("user_id")),
+          counterType: "watchlist_count",
+          amount: 1,
+        }),
+      });
 
       alert("Successfully added to watchlist!");
     } catch (err) {
@@ -87,9 +101,7 @@ export default function SearchPage() {
                   className="result-add-btn"
                   onClick={() => handleAddToWatchlist(item.id, item.media_type)}
                 >
-                  <Plus 
-                    strokeWidth={3}
-                  />
+                  <Plus strokeWidth={3} />
                 </button>
               </div>
             </div>
