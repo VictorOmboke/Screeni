@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import api from "../utils/api.js";
-import { Plus, X, Trash } from "lucide-react";
+import { Plus, X, Trash, SquareRoundCorner } from "lucide-react";
 
 export default function Watchlist() {
   const [watchlist, setWatchlist] = useState([]);
@@ -14,6 +14,12 @@ export default function Watchlist() {
 
   const [sortOrder, setSortOrder] = useState("oldest");
   const [deleteMsg, setDeleteMsg] = useState("");
+
+  const [currReview, setCurrReview] = useState(null);
+  const [rating, setRating] = useState("");
+  const [reviewText, setReviewText] = useState("");
+  const [reviewStatus, setReviewStatus] = useState("");
+
   const [error, setError] = useState("");
 
   // Router hook to navigate users programmatically
@@ -51,6 +57,42 @@ export default function Watchlist() {
   // Launch title details modal
   const handleCardClick = async (mediaItemId) => {
     try {
+      const getReviewId = (userId, itemId) => `review_id_${userId}_${itemId}`;
+
+      // Reset review states
+      setCurrReview(null);
+      setRating("");
+      setReviewText("");
+      setReviewStatus("");
+
+      // Load reviews
+      const reviewId = localStorage.getItem(
+        getReviewId(localStorage.getItem("user_id"), mediaItemId)
+      );
+
+      if (reviewId) {
+        const reviewResponse = await fetch(
+          `http://localhost:3000/reviews/${reviewId}?app_key=screeni`,
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+
+        if (reviewResponse.ok) {
+          const reviewData = await reviewResponse.json();
+          const existingReview = reviewData.data;
+
+          setCurrReview(existingReview);
+          setRating(existingReview.rating);
+          setReviewText(existingReview.review_text);
+        } else if (reviewResponse.status === 404) {
+          localStorage.removeItem(
+            getReviewId(localStorage.getItem("user_id"), mediaItemId)
+          );
+        }
+      }
+
       // Make call to backend
       const response = await api.get(`/watchlist/media_item/${mediaItemId}`);
 
@@ -106,6 +148,100 @@ export default function Watchlist() {
       return b.watchlist_item_id - a.watchlist_item_id;
     }
   });
+
+  // Handle uploading user reviews
+  const handleSaveReview = async (e) => {
+    e.preventDefault();
+
+    const userId = Number(localStorage.getItem("user_id"));
+    const itemId = selectedItem.media_item_id;
+    const reviewId = currReview?.review_id;
+    const isEditing = Boolean(reviewId);
+
+    const url = isEditing
+      ? `http://localhost:3000/reviews/${reviewId}`
+      : `http://localhost:3000/reviews/`;
+    const method = isEditing ? "PATCH" : "POST";
+    const payload = isEditing
+      ? {
+          app_key: "screeni",
+          user_id: userId,
+          new_rating: Number(rating),
+          new_review_text: reviewText.trim(),
+        }
+      : {
+          app_key: "screeni",
+          user_id: userId,
+          item_id: itemId,
+          rating: Number(rating),
+          review_text: reviewText.trim(),
+        };
+
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to save review");
+      }
+
+      const activeReviewId = isEditing ? reviewId : data.review_id;
+      const savedReview = {
+        review_id: activeReviewId,
+        user_id: userId,
+        item_id: itemId,
+        rating: Number(rating),
+        review_text: reviewText.trim(),
+      };
+
+      localStorage.setItem(
+        `review_id_${userId}_${itemId}`,
+        String(activeReviewId)
+      );
+      setCurrReview(savedReview);
+      setReviewStatus(
+        data.message || (isEditing ? "Review Updated" : "Review Saved")
+      );
+    } catch (err) {
+      setReviewStatus(err.message);
+    }
+  };
+
+  const handleDeleteReview = async () => {
+    const reviewId = currReview?.review_id;
+    if (!reviewId) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `http://localhost:3000/reviews/${reviewId}?app_key=${
+          currReview?.app_key || "screeni"
+        }&user_id=${currReview?.user_id || localStorage.getItem("user_id")}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || "Failed to delete review");
+      }
+
+      localStorage.removeItem(
+        `review_id_${currReview.user_id}_${currReview.item_id}`
+      );
+      setCurrReview(null);
+      setRating("");
+      setReviewText("");
+    } catch (err) {
+      console.error(err.message);
+    }
+  };
 
   return (
     <div className="watchlist-container">
@@ -221,6 +357,43 @@ export default function Watchlist() {
               <p className="modal-genre">{selectedItem.genre}</p>
               <h3>Overview</h3>
               <p className="modal-overview">{selectedItem.overview}</p>
+
+              {/* Rating and reviews form */}
+              <div className="reviews-form-container">
+                <form className="review-form" onSubmit={handleSaveReview}>
+                  <h4>Ratings & Reviews</h4>
+
+                  <label>Rating:</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="10"
+                    value={rating}
+                    onChange={(e) => setRating(e.target.value)}
+                  />
+                  <label>Review:</label>
+                  <textarea
+                    placeholder="Write a review..."
+                    value={reviewText}
+                    onChange={(e) => setReviewText(e.target.value)}
+                  />
+                  <div className="review-actions">
+                    <button className="review-submit-btn">
+                      {currReview ? "Update Review" : "Submit Review"}
+                    </button>
+
+                    {currReview && (
+                      <button
+                        className="review-delete-btn"
+                        type="button"
+                        onClick={handleDeleteReview}
+                      >
+                        Delete Review
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </div>
             </div>
           </div>
         </div>

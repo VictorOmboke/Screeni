@@ -312,7 +312,7 @@ body {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-height: 470px;
+  max-height: 480px;
   padding: 12px;
   cursor: pointer;
   transition: transform 0.2s ease;
@@ -385,11 +385,11 @@ body {
   flex-direction: row;
   align-items: stretch;
   gap: 20px;
-  background-color: rgba(48, 48, 48, 1);
+  background-color: #303030;
   color: #fff;
   width: 80%;
   max-width: 1200px;
-  height: 520px;
+  height: 620px;
   border-radius: 6px;
   padding: 15px;
   overflow: hidden;
@@ -432,7 +432,7 @@ body {
 }
 
 .modal-title-year {
-  font-size: 2.5rem;
+  font-size: 1.8rem;
 }
 
 .modal-title {
@@ -446,18 +446,85 @@ body {
 .modal-runtime,
 .modal-creator,
 .modal-genre {
-  font-size: 1.8rem;
+  font-size: 1.2rem;
   font-weight: 200;
 }
 
 .modal-content h3 {
-  margin-top: 60px;
-  font-size: 1.5rem;
+  margin-top: 20px;
+  font-size: 1.2rem;
 }
 
 .modal-overview {
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: 200;
+}
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+}
+
+.review-form input,
+.review-form textarea {
+  font-family: "Inter", sans-serif;
+  font-size: 1rem;
+  color: #fff;
+  border-style: none;
+  border: 1px solid #1e1d1d;
+  border-radius: 6px;
+  padding: 5px;
+  background-color: #303030;
+}
+
+.review-form input {
+  margin-bottom: 10px;
+  width: 50px;
+}
+
+.review-form textarea {
+  resize: none;
+  height: 150px;
+  overflow-y: auto;
+}
+
+.review-form label {
+  margin-bottom: 5px;
+}
+
+.review-form h4 {
+  margin-bottom: 10px;
+}
+
+.review-form .review-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.review-form button {
+  border-style: none;
+  border-radius: 4px;
+  color: #fff;
+  padding: 2px 5px;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 10px;
+  transition: transform 0.1s ease;
+  cursor: pointer;
+}
+
+.review-form .review-submit-btn {
+  background-color: #3dc55d;
+}
+
+.review-form .review-delete-btn {
+  background-color: #ff5555;
+}
+
+.review-form .review-submit-btn:active {
+  transform: scale(0.95);
 }
 
 .delete-confirmation-modal {
